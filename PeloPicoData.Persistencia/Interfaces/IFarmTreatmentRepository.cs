@@ -1,0 +1,14 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using PeloPicoData.Core.Entities;
+
+namespace PeloPicoData.Persistence.Repositories
+{
+    public interface IFarmTreatmentRepository
+    {
+        Task<IEnumerable<FarmTreatment>> GetAllAsync();
+        Task<FarmTreatment?> GetByIdAsync(Guid id);
+        Task<IEnumerable<FarmTreatment>> GetByVisitIdAsync(Guid visitId);
+    }
+}

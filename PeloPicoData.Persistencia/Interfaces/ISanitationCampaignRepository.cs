@@ -1,0 +1,14 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using PeloPicoData.Core.Entities;
+
+namespace PeloPicoData.Persistence.Repositories
+{
+    public interface ISanitationCampaignRepository
+    {
+        Task<IEnumerable<SanitationCampaign>> GetAllAsync();
+        Task<SanitationCampaign?> GetByIdAsync(Guid id);
+        Task<IEnumerable<SanitationCampaign>> GetByVisitIdAsync(Guid visitId);
+    }
+}
