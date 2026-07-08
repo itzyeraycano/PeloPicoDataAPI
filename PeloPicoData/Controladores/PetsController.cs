@@ -22,6 +22,7 @@ namespace PeloPicoData.API.Controladores
         public async Task<ActionResult<List<PetDto>>> GetAll()
         {
             var pets = await _petService.GetAllAsync();
+            Console.WriteLine($"\n---> MASCOTAS ENCONTRADAS POR C#: {pets.Count} <--- \n");
             return Ok(pets);
         }
 
