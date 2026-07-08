@@ -49,6 +49,18 @@ namespace PeloPicoData.Persistencia.Context
                 .WithMany()
                 .HasForeignKey(ft => ft.AnimalId)
                 .OnDelete(DeleteBehavior.Restrict);
+           
+            modelBuilder.Entity<PositiveAnimal>()
+                .HasOne<SanitationCampaign>()
+                .WithMany()
+                .HasForeignKey(pa => pa.SanitationCampaignId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<PositiveAnimal>()
+                .HasOne<FarmAnimal>()
+                .WithMany()
+                .HasForeignKey(pa => pa.AnimalId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
