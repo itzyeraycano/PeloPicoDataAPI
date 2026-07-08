@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using PeloPicoData.Core.DTOs;
 using PeloPicoData.Logic.Interfaces;
-using PeloPicoData.Persistencia.Context;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -14,35 +12,16 @@ namespace PeloPicoData.API.Controladores
     public class PetsController : ControllerBase
     {
         private readonly IPetService _petService;
-        private readonly ApplicationDbContext _context;
 
-        public PetsController(IPetService petService,ApplicationDbContext context)
+        public PetsController(IPetService petService)
         {
             _petService = petService;
-            _context = context;
         }
 
         [HttpGet]
         public async Task<ActionResult<List<PetDto>>> GetAll()
         {
-            var pets = await _context.Pets
-        .Include(p => p.User) // Incluimos al dueño
-        .Select(p => new
-        {
-            // Seleccionamos a mano solo lo que queremos que vea Swagger
-            Id = p.Id,
-            Name = p.Name,
-            Species = p.Species,
-            Breed = p.Breed,
-            BirthDate = p.BirthDate,
-            OwnerId = p.UserId,
-            OwnerName = p.User.Name // Sacamos el nombre del dueño sin traernos todo el objeto User
-        })
-        .ToListAsync();
-
-            // CHIVATO: Esto imprimirá en los logs de Docker cuántas mascotas encontró realmente en memoria
-            Console.WriteLine($"\n---> MASCOTAS ENCONTRADAS POR C#: {pets.Count} <--- \n");
-
+            var pets = await _petService.GetAllAsync();
             return Ok(pets);
         }
 
