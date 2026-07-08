@@ -17,7 +17,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend",
         policy =>
         {
-            policy.WithOrigins("http://localhost:5173")
+            policy.WithOrigins("http://localhost:5173", "https://pelopicodata.netlify.app")
                   .AllowAnyHeader()
                   .AllowAnyMethod()
                   .AllowCredentials();
@@ -47,11 +47,8 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-
-
 builder.Services.AddHttpContextAccessor();
 
-//Repositorio
 builder.Services.AddScoped<IFarmRepository, FarmRepository>();
 builder.Services.AddScoped<IPetRepository, PetRepository>();
 builder.Services.AddScoped<IMedicalRecordRepository, MedicalRecordRepository>();
@@ -63,7 +60,6 @@ builder.Services.AddScoped<IFarmVisitRepository, FarmVisitRepository>();
 builder.Services.AddScoped<ISanitationCampaignRepository, SanitationCampaignRepository>();
 builder.Services.AddScoped<IFarmTreatmentRepository, FarmTreatmentRepository>();
 
-//Services
 builder.Services.AddScoped<IFarmService, FarmService>();
 builder.Services.AddScoped<IPetService, PetService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -75,7 +71,6 @@ builder.Services.AddScoped<IFarmVisitService, FarmVisitService>();
 builder.Services.AddScoped<ISanitationCampaignService, SanitationCampaignService>();
 builder.Services.AddScoped<IFarmTreatmentService, FarmTreatmentService>();
 
-
 var app = builder.Build();
 
 app.UseCors("AllowFrontend");
@@ -86,23 +81,14 @@ using (var scope = app.Services.CreateScope())
     dbContext.Database.EnsureCreated();
 }
 
+app.UseSwagger();
+app.UseSwaggerUI();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-else
-{
-    app.UseExceptionHandler("/Error");
-    app.UseHsts();
-}
-
-app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapRazorPages();
