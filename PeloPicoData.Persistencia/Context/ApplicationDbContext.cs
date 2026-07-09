@@ -52,7 +52,7 @@ namespace PeloPicoData.Persistencia.Context
 
             modelBuilder.Entity<PositiveAnimal>()
                 .HasOne(pa => pa.SanitationCampaign)
-                .WithMany()
+                .WithMany(sc => sc.PositiveAnimals)
                 .HasForeignKey(pa => pa.SanitationCampaignId)
                 .OnDelete(DeleteBehavior.Restrict);
 
