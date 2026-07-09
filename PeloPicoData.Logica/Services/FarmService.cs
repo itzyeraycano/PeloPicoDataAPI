@@ -30,6 +30,7 @@ namespace PeloPicoData.Logic.Services
                 Name = farm.Name,
                 Species = farm.Species,
                 UserId = farm.UserId,
+                UserName = farm.User.Name,
             };
         }
 
@@ -43,6 +44,7 @@ namespace PeloPicoData.Logic.Services
                 Name = f.Name,
                 Species = f.Species,
                 UserId = f.UserId,
+                UserName = f.User.Name,
             }).ToList();
         }
 
@@ -56,6 +58,7 @@ namespace PeloPicoData.Logic.Services
                 Name = f.Name,
                 Species = f.Species,
                 UserId = f.UserId,
+                UserName = f.User.Name,
             }).ToList();
         }
 

@@ -20,30 +20,23 @@ namespace PeloPicoData.Persistencia.Repositories
 
         public async Task<Farm> GetByIdAsync(Guid id)
         {
-            return await _context.Farms.FindAsync(id);
+            return await _context.Farms
+                .Include(f => f.User)
+                .FirstOrDefaultAsync(f => f.Id == id);
         }
 
         public async Task<List<Farm>> GetAllAsync()
         {
-            return await _context.Farms.ToListAsync();
+            return await _context.Farms
+                .Include(f => f.User)
+                .ToListAsync();
         }
 
         public async Task<List<Farm>> GetByUserIdAsync(Guid userId)
         {
-            return await _context.Farms.Where(f => f.UserId == userId).ToListAsync();
-        }
-        public async Task<IEnumerable<FarmVisit>> GetByVeterinarianIdAsync(Guid vetId)
-        {
-            return await _context.FarmVisits
-                .Include(v => v.Farm)
-                .Where(v => v.VeterinarianId == vetId)
-                .ToListAsync();
-        }
-        public async Task<IEnumerable<FarmVisit>> GetPendingAsync()
-        {
-            return await _context.FarmVisits
-                .Include(v => v.Farm)
-                .Where(v => v.Status == "Pendiente" && v.VeterinarianId == null)
+            return await _context.Farms
+                .Include(p => p.User)
+                .Where(f => f.UserId == userId)
                 .ToListAsync();
         }
         public async Task AddAsync(Farm farm)
