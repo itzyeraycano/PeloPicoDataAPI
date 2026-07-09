@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PeloPicoData.Core.Entities
 {
@@ -13,6 +14,8 @@ namespace PeloPicoData.Core.Entities
         public string Observations { get; set; } = string.Empty;
 
         public FarmVisit? Visit { get; set; }
+
+        [ForeignKey("AnimalId")]
         public FarmAnimal? Animal { get; set; }
     }
 }

@@ -8,7 +8,6 @@ namespace PeloPicoData.API.Controllers
 {
     [Route("[controller]")]
     [ApiController]
-    [Authorize]
     public class FarmTreatmentsController : ControllerBase
     {
         private readonly IFarmTreatmentService _service;
