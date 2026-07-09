@@ -40,7 +40,7 @@ namespace PeloPicoData.Persistencia.Context
 
             modelBuilder.Entity<FarmTreatment>()
                     .HasOne(ft => ft.Visit)      
-                    .WithMany()
+                    .WithMany(v => v.FarmTreatments)
                     .HasForeignKey(ft => ft.VisitId)
                     .OnDelete(DeleteBehavior.Restrict);
 
