@@ -13,6 +13,7 @@ namespace PeloPicoData.Persistence.Interfaces
         Task<User> GetByNameAsync(string name);
         Task<string?> GetUserNameAsync(Guid id);
         Task<User?> GetByPetIdAsync(Guid petId);
+        Task<User?> GetByFarmIdAsync(Guid petId);
         Task<List<User>> GetAllAsync();
         Task AddAsync(User user);
         Task<bool> ExistsByEmailAsync(string email);

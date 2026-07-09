@@ -66,6 +66,26 @@ namespace PeloPicoData.Logic.Services
                 Role = user.Role
             };
         }
+
+        public async Task<UserDto> GetByFarmIdAsync(Guid farmId)
+        {
+            var user = await _userRepository.GetByFarmIdAsync(farmId);
+
+            if (user == null)
+            {
+                throw new Exception("No se ha encontrado el propietario de esta mascota.");
+            }
+
+            return new UserDto
+            {
+                Id = user.Id,
+                Name = user.Name,
+                Email = user.Email,
+                Phone = user.Phone,
+                Address = user.Address,
+                Role = user.Role
+            };
+        }
         public async Task<UserDto> GetUserByNameAsync(string name)
         {
             var user = await _userRepository.GetByNameAsync(name);

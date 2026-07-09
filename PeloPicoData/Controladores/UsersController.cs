@@ -69,6 +69,21 @@ namespace PeloPicoData.API.Controladores
             }
         }
 
+        [HttpGet("farm/{farmId}")]
+        [Authorize(Roles = "Vet,Rancher")]
+        public async Task<IActionResult> GetUserByFarmId(Guid farmId)
+        {
+            try
+            {
+                var user = await _userService.GetByFarmIdAsync(farmId);
+                return Ok(user);
+            }
+            catch (Exception ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+        }
+
         [HttpDelete("{id:guid}")]
         [Authorize(Roles = "Vet")]
         public async Task<IActionResult> DeleteUser(Guid id)

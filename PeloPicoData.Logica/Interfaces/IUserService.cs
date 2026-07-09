@@ -11,6 +11,7 @@ namespace PeloPicoData.Logic.Interfaces
         Task<UserDto> GetUserByIdAsync(Guid id);
         Task<UserDto> GetUserByNameAsync(string name);
         Task<UserDto> GetByPetIdAsync(Guid petId);
+        Task<UserDto> GetByFarmIdAsync(Guid petId);
         Task DeleteUserAsync(Guid id);
     }
 }

@@ -48,6 +48,11 @@ namespace PeloPicoData.Persistence.Repositories
             return await _context.Users
                 .FirstOrDefaultAsync(u => u.Pets.Any(p => p.Id == petId));
         }
+        public async Task<User?> GetByFarmIdAsync(Guid farmId)
+        {
+            return await _context.Users
+                .FirstOrDefaultAsync(u => u.Farms.Any(f => f.Id == farmId));
+        }
         public async Task<List<User>> GetAllAsync()
         {
             return await _context.Users.ToListAsync();
