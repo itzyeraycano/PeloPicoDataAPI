@@ -86,7 +86,7 @@ namespace PeloPicoData.API.Controladores
             var role = User.FindFirst(ClaimTypes.Role)?.Value;
             var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            if (role != "Veterinarian")
+            if (role != "Vet")
             {
                 return Forbid();
             }
@@ -113,7 +113,7 @@ namespace PeloPicoData.API.Controladores
             var role = User.FindFirst(ClaimTypes.Role)?.Value;
             var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            if (role != "Veterinarian")
+            if (role != "Vet")
             {
                 return Forbid();
             }
