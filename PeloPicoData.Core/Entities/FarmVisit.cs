@@ -18,6 +18,6 @@ namespace PeloPicoData.Core.Entities
         public User? Veterinarian { get; set; } = null!;
         public Farm Farm { get; set; } = null!;
         public ICollection<SanitationCampaign> SanitationCampaigns { get; set; } = new List<SanitationCampaign>();
-        public ICollection<FarmTreatment> LivestockTreatments { get; set; } = new List<FarmTreatment>();
+        public ICollection<FarmTreatment> FarmTreatments { get; set; } = new List<FarmTreatment>();
     }
 }
