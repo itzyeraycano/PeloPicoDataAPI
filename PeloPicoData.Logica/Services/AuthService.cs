@@ -79,7 +79,7 @@ namespace PeloPicoData.Logic.Services
 
         public void Logout()
         {
-            //var cookieDomain = _configuration["JwtSettings:Domain"];
+            var cookieDomain = _configuration["JwtSettings:Domain"];
             var context = _httpContextAccessor.HttpContext;
 
             if (context != null)
@@ -90,7 +90,7 @@ namespace PeloPicoData.Logic.Services
                     Secure = true,
                     SameSite = SameSiteMode.None,
                     Expires = DateTime.Now.AddDays(-1),
-                    //Domain = cookieDomain
+                    Domain = cookieDomain
                 });
             }
         }
@@ -109,7 +109,7 @@ namespace PeloPicoData.Logic.Services
                     Secure = true,
                     SameSite = SameSiteMode.None,
                     Expires = DateTime.Now.AddMinutes(expirationMinutes),
-                    //Domain = cookieDomain //en caso de subirlo a producción con un dominio.
+                    Domain = cookieDomain //en caso de subirlo a producción con un dominio.
                 };
 
                 context.Response.Cookies.Append("master-token", token, cookieOptions);
