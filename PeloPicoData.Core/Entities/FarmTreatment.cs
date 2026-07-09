@@ -13,6 +13,7 @@ namespace PeloPicoData.Core.Entities
         public Guid VisitId { get; set; }
         public string Observations { get; set; } = string.Empty;
 
+        [ForeignKey("VisitId")]
         public FarmVisit? Visit { get; set; }
 
         [ForeignKey("AnimalId")]
