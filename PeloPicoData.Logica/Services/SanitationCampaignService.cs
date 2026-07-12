@@ -62,47 +62,51 @@ namespace PeloPicoData.Logic.Services
         }
         public async Task<SanitationCampaignDto> ProcessSanitationExcelAsync(Stream excelStream)
         {
-            var columnasExcel = MiniExcelLibs.MiniExcel.GetColumns(excelStream).ToList();
-            var columnasRequeridas = new List<string>
-    {
-        "Tipo de Campaña", "Resultado Global", "Crotal del Animal", "Resultado Animal"
-    };
-
-            var columnasFaltantes = columnasRequeridas.Except(columnasExcel).ToList();
-            if (columnasFaltantes.Any())
-            {
-                throw new FormatException($"El formato del Excel no es correcto. Faltan las columnas: {string.Join(", ", columnasFaltantes)}");
-            }
-
-            excelStream.Position = 0;
-
-            var rows = MiniExcelLibs.MiniExcel.Query<SanitationExcelRowDto>(excelStream).ToList();
+            // Leemos las filas como diccionarios dinámicos (Clave = Nombre columna, Valor = Celda)
+            var rows = MiniExcelLibs.MiniExcel.Query(excelStream, useHeaderRow: true)
+                .Cast<IDictionary<string, object>>()
+                .ToList();
 
             if (!rows.Any())
             {
                 throw new InvalidOperationException("El archivo Excel está vacío.");
             }
 
+            // Buscamos dinámicamente cómo se llaman las columnas en este Excel real
             var firstRow = rows.First();
-            var campaignType = firstRow.CampaignType ?? "Desconocida";
-            var overallResult = firstRow.OverallResult ?? "Pendiente";
 
+            var colCampana = firstRow.Keys.FirstOrDefault(k => k.Contains("Campaña", StringComparison.OrdinalIgnoreCase));
+            var colGlobal = firstRow.Keys.FirstOrDefault(k => k.Contains("Global", StringComparison.OrdinalIgnoreCase));
+            var colCrotal = firstRow.Keys.FirstOrDefault(k => k.Contains("Crotal", StringComparison.OrdinalIgnoreCase));
+            var colAnimalResult = firstRow.Keys.FirstOrDefault(k => k.Contains("Resultado", StringComparison.OrdinalIgnoreCase) && k.Contains("Animal", StringComparison.OrdinalIgnoreCase));
+
+            // Si falta alguna columna vital, lanzamos el error
+            if (colCampana == null || colGlobal == null || colCrotal == null || colAnimalResult == null)
+            {
+                throw new FormatException("El formato del Excel no es correcto. Asegúrate de incluir las columnas: Tipo de Campaña, Resultado Global, Crotal del Animal y Resultado Animal.");
+            }
+
+            var campaignType = firstRow[colCampana]?.ToString() ?? "Desconocida";
+            var overallResult = firstRow[colGlobal]?.ToString() ?? "Pendiente";
             var positiveAnimals = new List<string>();
 
             foreach (var row in rows)
             {
-                if (!string.IsNullOrWhiteSpace(row.EarTagNumber) &&
-                    !string.IsNullOrWhiteSpace(row.AnimalResult) &&
-                    row.AnimalResult.Trim().Equals("Positivo", StringComparison.OrdinalIgnoreCase))
+                var valorCrotal = row[colCrotal]?.ToString();
+                var valorResultado = row[colAnimalResult]?.ToString();
+
+                if (!string.IsNullOrWhiteSpace(valorCrotal) &&
+                    !string.IsNullOrWhiteSpace(valorResultado) &&
+                    valorResultado.Trim().Equals("Positivo", StringComparison.OrdinalIgnoreCase))
                 {
-                    positiveAnimals.Add(row.EarTagNumber.Trim());
+                    positiveAnimals.Add(valorCrotal.Trim());
                 }
             }
 
             var resultDto = new SanitationCampaignDto
             {
-                Id = Guid.NewGuid(),            
-                VisitId = Guid.NewGuid(),       
+                Id = Guid.NewGuid(),
+                VisitId = Guid.NewGuid(),
                 CampaignType = campaignType,
                 OverallResult = overallResult,
                 VisitDate = DateTime.UtcNow,
