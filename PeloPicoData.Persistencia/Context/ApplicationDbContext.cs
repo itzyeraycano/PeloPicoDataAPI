@@ -39,10 +39,10 @@ namespace PeloPicoData.Persistencia.Context
                 .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<FarmTreatment>()
-                    .HasOne(ft => ft.Visit)      
-                    .WithMany(v => v.FarmTreatments)
-                    .HasForeignKey(ft => ft.VisitId)
-                    .OnDelete(DeleteBehavior.Restrict);
+                .HasOne(ft => ft.Visit)      
+                .WithMany(v => v.FarmTreatments)
+                .HasForeignKey(ft => ft.VisitId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<FarmTreatment>()
                 .HasOne(ft => ft.Animal)    

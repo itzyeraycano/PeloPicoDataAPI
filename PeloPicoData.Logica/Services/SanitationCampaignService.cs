@@ -1,9 +1,10 @@
-﻿using System;
+﻿using MiniExcelLibs;
+using PeloPicoData.Core.DTOs;
+using PeloPicoData.Persistence.Repositories;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using PeloPicoData.Core.DTOs;
-using PeloPicoData.Persistence.Repositories;
 
 namespace PeloPicoData.Logic.Services
 {
@@ -58,6 +59,43 @@ namespace PeloPicoData.Logic.Services
                 VisitDate = c.Visit?.VisitDate ?? DateTime.MinValue,
                 PositiveAnimals = c.PositiveAnimals?.Select(p => p.Animal?.EarTagNumber ?? "Desconocido").ToList() ?? new List<string>()
             });
+        }
+        public async Task<SanitationCampaignDto> ProcessSanitationExcelAsync(Guid visitId, Stream excelStream)
+        {
+            var rows = excelStream.Query<SanitationExcelRowDto>().ToList();
+
+            if (!rows.Any())
+            {
+                throw new InvalidOperationException("El archivo Excel está vacío.");
+            }
+
+            var firstRow = rows.First();
+            var campaignType = firstRow.CampaignType ?? "Desconocida";
+            var overallResult = firstRow.OverallResult ?? "Pendiente";
+
+            var positiveAnimals = new List<string>();
+
+            foreach (var row in rows)
+            {
+                if (!string.IsNullOrWhiteSpace(row.EarTagNumber) &&
+                    !string.IsNullOrWhiteSpace(row.AnimalResult) &&
+                    row.AnimalResult.Trim().Equals("Positivo", StringComparison.OrdinalIgnoreCase))
+                {
+                    positiveAnimals.Add(row.EarTagNumber.Trim());
+                }
+            }
+
+            var resultDto = new SanitationCampaignDto
+            {
+                Id = Guid.NewGuid(),
+                VisitId = visitId,
+                CampaignType = campaignType,
+                OverallResult = overallResult,
+                VisitDate = DateTime.UtcNow,
+                PositiveAnimals = positiveAnimals
+            };
+
+            return await Task.FromResult(resultDto);
         }
     }
 }
