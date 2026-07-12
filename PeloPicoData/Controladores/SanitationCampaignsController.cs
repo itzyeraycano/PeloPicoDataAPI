@@ -44,31 +44,36 @@ namespace PeloPicoData.API.Controllers
             return Ok(campaigns);
         }
 
-        [HttpPost("visit/{visitId}/import")]
-        public async Task<IActionResult> ImportSanitationExcel(Guid visitId, IFormFile file)
+        [HttpPost("import")]
+        public async Task<IActionResult> ImportSanitationExcel(IFormFile file)
         {
-            using var stream = file.OpenReadStream();
-            var columnasExcel = MiniExcel.GetColumns(stream).ToList();
-            var columnasRequeridas = new List<string>
+            if (file == null || file.Length == 0)
             {
-                "Tipo de Campaña", "Resultado Global", "Crotal del Animal", "Resultado Animal"
-            };
-
-            var columnasFaltantes = columnasRequeridas.Except(columnasExcel).ToList();
-
-            if (columnasFaltantes.Any())
-            {
-                return BadRequest(new
-                {
-                    mensaje = "El formato del Excel no es correcto. Faltan las siguientes columnas exactas:",
-                    columnasFaltantes = columnasFaltantes
-                });
+                return BadRequest("No se ha subido ningún archivo válido.");
             }
 
-            stream.Position = 0;
+            if (!file.FileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase) &&
+                !file.FileName.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest("El archivo debe tener formato .xlsx o .csv");
+            }
 
-            var result = await _sanitationCampaignService.ProcessSanitationExcelAsync(visitId, stream);
-            return Ok(result);
+            try
+            {
+                using var stream = file.OpenReadStream();
+
+                var result = await _sanitationCampaignService.ProcessSanitationExcelAsync(stream);
+
+                return Ok(result);
+            }
+            catch (FormatException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = $"Error interno al procesar el Excel: {ex.Message}" });
+            }
         }
     }
 }

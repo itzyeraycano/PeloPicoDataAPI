@@ -60,9 +60,23 @@ namespace PeloPicoData.Logic.Services
                 PositiveAnimals = c.PositiveAnimals?.Select(p => p.Animal?.EarTagNumber ?? "Desconocido").ToList() ?? new List<string>()
             });
         }
-        public async Task<SanitationCampaignDto> ProcessSanitationExcelAsync(Guid visitId, Stream excelStream)
+        public async Task<SanitationCampaignDto> ProcessSanitationExcelAsync(Stream excelStream)
         {
-            var rows = excelStream.Query<SanitationExcelRowDto>().ToList();
+            var columnasExcel = MiniExcelLibs.MiniExcel.GetColumns(excelStream).ToList();
+            var columnasRequeridas = new List<string>
+    {
+        "Tipo de Campaña", "Resultado Global", "Crotal del Animal", "Resultado Animal"
+    };
+
+            var columnasFaltantes = columnasRequeridas.Except(columnasExcel).ToList();
+            if (columnasFaltantes.Any())
+            {
+                throw new FormatException($"El formato del Excel no es correcto. Faltan las columnas: {string.Join(", ", columnasFaltantes)}");
+            }
+
+            excelStream.Position = 0;
+
+            var rows = MiniExcelLibs.MiniExcel.Query<SanitationExcelRowDto>(excelStream).ToList();
 
             if (!rows.Any())
             {
@@ -87,8 +101,8 @@ namespace PeloPicoData.Logic.Services
 
             var resultDto = new SanitationCampaignDto
             {
-                Id = Guid.NewGuid(),
-                VisitId = visitId,
+                Id = Guid.NewGuid(),            
+                VisitId = Guid.NewGuid(),       
                 CampaignType = campaignType,
                 OverallResult = overallResult,
                 VisitDate = DateTime.UtcNow,
