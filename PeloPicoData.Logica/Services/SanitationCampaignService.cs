@@ -62,7 +62,6 @@ namespace PeloPicoData.Logic.Services
         }
         public async Task<SanitationCampaignDto> ProcessSanitationExcelAsync(Stream excelStream)
         {
-            // Leemos las filas como diccionarios dinámicos (Clave = Nombre columna, Valor = Celda)
             var rows = MiniExcelLibs.MiniExcel.Query(excelStream, useHeaderRow: true)
                 .Cast<IDictionary<string, object>>()
                 .ToList();
@@ -72,7 +71,6 @@ namespace PeloPicoData.Logic.Services
                 throw new InvalidOperationException("El archivo Excel está vacío.");
             }
 
-            // Buscamos dinámicamente cómo se llaman las columnas en este Excel real
             var firstRow = rows.First();
 
             var colCampana = firstRow.Keys.FirstOrDefault(k => k.Contains("Campaña", StringComparison.OrdinalIgnoreCase));
@@ -80,7 +78,6 @@ namespace PeloPicoData.Logic.Services
             var colCrotal = firstRow.Keys.FirstOrDefault(k => k.Contains("Crotal", StringComparison.OrdinalIgnoreCase));
             var colAnimalResult = firstRow.Keys.FirstOrDefault(k => k.Contains("Resultado", StringComparison.OrdinalIgnoreCase) && k.Contains("Animal", StringComparison.OrdinalIgnoreCase));
 
-            // Si falta alguna columna vital, lanzamos el error
             if (colCampana == null || colGlobal == null || colCrotal == null || colAnimalResult == null)
             {
                 throw new FormatException("El formato del Excel no es correcto. Asegúrate de incluir las columnas: Tipo de Campaña, Resultado Global, Crotal del Animal y Resultado Animal.");
@@ -103,17 +100,20 @@ namespace PeloPicoData.Logic.Services
                 }
             }
 
+            overallResult = positiveAnimals.Any() ? "Positivo" : "Negativo";
+
             var resultDto = new SanitationCampaignDto
             {
                 Id = Guid.NewGuid(),
                 VisitId = Guid.NewGuid(),
                 CampaignType = campaignType,
-                OverallResult = overallResult,
+                OverallResult = overallResult, 
                 VisitDate = DateTime.UtcNow,
                 PositiveAnimals = positiveAnimals
             };
 
             return await Task.FromResult(resultDto);
+
         }
     }
 }
