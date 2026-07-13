@@ -132,7 +132,7 @@ namespace PeloPicoData.Logic.Services
                 VisitId = visitId
             };
 
-            return await _repository.AddSanitationAsync(newCampaign, dto.PositiveAnimals, dto.FarmId);
+            return await _repository.AddSanitationAsync(newCampaign, dto.PositiveAnimals, dto.FarmId, dto.VeterinarianId);
         }
     }
 }
