@@ -10,7 +10,7 @@ namespace PeloPicoData.Logic.Services
         Task<IEnumerable<SanitationCampaignDto>> GetAllCampaignsAsync();
         Task<SanitationCampaignDto?> GetCampaignByIdAsync(Guid id);
         Task<IEnumerable<SanitationCampaignDto>> GetCampaignsByVisitIdAsync(Guid visitId);
-        Task<SanitationCampaignDto> ProcessSanitationExcelAsync(Stream excelStream);
+        Task<SanitationCampaignDto> ProcessSanitationExcelAsync(Stream excelStream, Guid farmId, Guid veterinarianId);
         Task<bool> AddSanitationAsync(SanitationCampaignDto dto);
     }
 }

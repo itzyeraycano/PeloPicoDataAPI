@@ -45,26 +45,24 @@ namespace PeloPicoData.API.Controllers
             return Ok(campaigns);
         }
 
-        [HttpPost("import")]
-        public async Task<IActionResult> ImportSanitationExcel(IFormFile file)
+        [HttpPost("import/{farmId}")]
+        public async Task<IActionResult> ImportSanitationExcel(Guid farmId, Guid veterinarianId, IFormFile file)
         {
             if (file == null || file.Length == 0)
             {
-                return BadRequest("No se ha subido ningún archivo válido.");
+                return BadRequest(new { error = "No se ha subido ningún archivo válido." });
             }
 
             if (!file.FileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase) &&
                 !file.FileName.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
             {
-                return BadRequest("El archivo debe tener formato .xlsx o .csv");
+                return BadRequest(new { error = "El archivo debe tener formato .xlsx o .csv" });
             }
 
             try
             {
                 using var stream = file.OpenReadStream();
-
-                var result = await _sanitationCampaignService.ProcessSanitationExcelAsync(stream);
-
+                var result = await _sanitationCampaignService.ProcessSanitationExcelAsync(stream, farmId, veterinarianId);
                 return Ok(result);
             }
             catch (FormatException ex)
@@ -82,7 +80,7 @@ namespace PeloPicoData.API.Controllers
         {
             if (dto == null)
             {
-                return BadRequest("Los datos del saneamiento no son válidos.");
+                return BadRequest(new { error = "Los datos del saneamiento no son válidos." });
             }
 
             try
@@ -91,7 +89,7 @@ namespace PeloPicoData.API.Controllers
 
                 if (!isSaved)
                 {
-                    return StatusCode(500, "No se pudo guardar el saneamiento en la base de datos.");
+                    return StatusCode(500, new { error = "No se pudo guardar el saneamiento en la base de datos." });
                 }
 
                 return Ok(new { mensaje = "Saneamiento y animales positivos registrados correctamente." });

@@ -62,7 +62,7 @@ namespace PeloPicoData.Logic.Services
                 PositiveAnimals = c.PositiveAnimals?.Select(p => p.Animal?.EarTagNumber ?? "Desconocido").ToList() ?? new List<string>()
             });
         }
-        public async Task<SanitationCampaignDto> ProcessSanitationExcelAsync(Stream excelStream)
+        public async Task<SanitationCampaignDto> ProcessSanitationExcelAsync(Stream excelStream, Guid farmId, Guid veterinarianId)
         {
             var rows = MiniExcelLibs.MiniExcel.Query(excelStream, useHeaderRow: true)
                 .Cast<IDictionary<string, object>>()
@@ -75,18 +75,18 @@ namespace PeloPicoData.Logic.Services
 
             var firstRow = rows.First();
 
-            var colCampana = firstRow.Keys.FirstOrDefault(k => k.Contains("Campaña", StringComparison.OrdinalIgnoreCase));
+            var colCampana = firstRow.Keys.FirstOrDefault(k => k.Contains("Campa", StringComparison.OrdinalIgnoreCase));
             var colGlobal = firstRow.Keys.FirstOrDefault(k => k.Contains("Global", StringComparison.OrdinalIgnoreCase));
             var colCrotal = firstRow.Keys.FirstOrDefault(k => k.Contains("Crotal", StringComparison.OrdinalIgnoreCase));
-            var colAnimalResult = firstRow.Keys.FirstOrDefault(k => k.Contains("Resultado", StringComparison.OrdinalIgnoreCase) && k.Contains("Animal", StringComparison.OrdinalIgnoreCase));
+            var colAnimalResult = firstRow.Keys.FirstOrDefault(k => k.Contains("Resultado", StringComparison.OrdinalIgnoreCase) && !k.Contains("Global", StringComparison.OrdinalIgnoreCase));
 
             if (colCampana == null || colGlobal == null || colCrotal == null || colAnimalResult == null)
             {
-                throw new FormatException("El formato del Excel no es correcto. Asegúrate de incluir las columnas: Tipo de Campaña, Resultado Global, Crotal del Animal y Resultado Animal.");
+                var columnasDetectadas = string.Join(" | ", firstRow.Keys);
+                throw new FormatException($"Error de formato. Columnas que he logrado leer: [{columnasDetectadas}]. Comprueba que el archivo no esté todo en una sola celda.");
             }
 
             var campaignType = firstRow[colCampana]?.ToString() ?? "Desconocida";
-            var overallResult = firstRow[colGlobal]?.ToString() ?? "Pendiente";
             var positiveAnimals = new List<string>();
 
             foreach (var row in rows)
@@ -102,20 +102,21 @@ namespace PeloPicoData.Logic.Services
                 }
             }
 
-            overallResult = positiveAnimals.Any() ? "Positivo" : "Negativo";
+            var overallResult = positiveAnimals.Any() ? "Positivo" : "Negativo";
 
             var resultDto = new SanitationCampaignDto
             {
                 Id = Guid.NewGuid(),
                 VisitId = Guid.NewGuid(),
+                FarmId = farmId,
+                VeterinarianId = veterinarianId,
                 CampaignType = campaignType,
-                OverallResult = overallResult, 
+                OverallResult = overallResult,
                 VisitDate = DateTime.UtcNow,
                 PositiveAnimals = positiveAnimals
             };
 
             return await Task.FromResult(resultDto);
-
         }
 
         public async Task<bool> AddSanitationAsync(SanitationCampaignDto dto)
@@ -131,7 +132,7 @@ namespace PeloPicoData.Logic.Services
                 VisitId = visitId
             };
 
-            return await _repository.AddSanitationAsync(newCampaign, dto.PositiveAnimals);
+            return await _repository.AddSanitationAsync(newCampaign, dto.PositiveAnimals, dto.FarmId);
         }
     }
 }

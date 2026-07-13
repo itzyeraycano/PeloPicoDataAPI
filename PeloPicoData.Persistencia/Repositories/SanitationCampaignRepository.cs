@@ -45,15 +45,16 @@ namespace PeloPicoData.Persistence.Repositories
                 .ToListAsync();
         }
 
-        public async Task<bool> AddSanitationAsync(SanitationCampaign campaign, List<string> positiveEarTags)
+        public async Task<bool> AddSanitationAsync(SanitationCampaign campaign, List<string> positiveEarTags, Guid farmId, Guid veterinarianId)
         {
             var temporaryVisit = new FarmVisit
             {
                 Id = campaign.VisitId,
                 VisitDate = DateTime.UtcNow,
-                Reason = "Campaña de Saneamiento (Importación Automática)",
+                Reason = "Campaña de Saneamiento (Importada)",
                 Status = "Completada",
-                FarmId = _context.Farms.Select(f => f.Id).FirstOrDefault()
+                FarmId = farmId,
+                VeterinarianId = veterinarianId
             };
 
             _context.FarmVisits.Add(temporaryVisit);
