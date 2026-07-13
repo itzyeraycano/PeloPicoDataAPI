@@ -47,6 +47,16 @@ namespace PeloPicoData.Persistence.Repositories
 
         public async Task<bool> AddSanitationAsync(SanitationCampaign campaign, List<string> positiveEarTags)
         {
+            var temporaryVisit = new FarmVisit
+            {
+                Id = campaign.VisitId,
+                VisitDate = DateTime.UtcNow,
+                Reason = "Campaña de Saneamiento (Importación Automática)",
+                Status = "Completada",
+                FarmId = _context.Farms.Select(f => f.Id).FirstOrDefault()
+            };
+
+            _context.FarmVisits.Add(temporaryVisit);
             _context.SanitationCampaigns.Add(campaign);
 
             if (positiveEarTags != null && positiveEarTags.Any())
