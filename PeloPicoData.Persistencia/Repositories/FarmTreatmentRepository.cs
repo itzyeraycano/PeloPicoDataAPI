@@ -42,7 +42,7 @@ namespace PeloPicoData.Persistence.Repositories
                 .ToListAsync();
         }
 
-        public async Task<bool> SaveTreatmentWithVisitAsync(FarmTreatment treatment, string earTagNumber, Guid farmId, Guid veterinarianId, DateTime visitDate)
+        public async Task<bool> AddTreatmentAsync(FarmTreatment treatment, string earTagNumber, Guid farmId, Guid veterinarianId, DateTime visitDate)
         {
             var animal = await _context.FarmAnimals.FirstOrDefaultAsync(a => a.EarTagNumber == earTagNumber);
 
