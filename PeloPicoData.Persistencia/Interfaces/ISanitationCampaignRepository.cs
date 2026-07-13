@@ -10,5 +10,6 @@ namespace PeloPicoData.Persistence.Repositories
         Task<IEnumerable<SanitationCampaign>> GetAllAsync();
         Task<SanitationCampaign?> GetByIdAsync(Guid id);
         Task<IEnumerable<SanitationCampaign>> GetByVisitIdAsync(Guid visitId);
+        Task<bool> AddSanitationAsync(SanitationCampaign campaign, List<string> positiveEarTags);
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniExcelLibs;
+using PeloPicoData.Core.DTOs;
 using PeloPicoData.Logic.Services;
 using System;
 using System.Threading.Tasks;
@@ -73,6 +74,31 @@ namespace PeloPicoData.API.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, new { error = $"Error interno al procesar el Excel: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveSanitationCampaign([FromBody] SanitationCampaignDto dto)
+        {
+            if (dto == null)
+            {
+                return BadRequest("Los datos del saneamiento no son válidos.");
+            }
+
+            try
+            {
+                var isSaved = await _sanitationCampaignService.AddSanitationAsync(dto);
+
+                if (!isSaved)
+                {
+                    return StatusCode(500, "No se pudo guardar el saneamiento en la base de datos.");
+                }
+
+                return Ok(new { mensaje = "Saneamiento y animales positivos registrados correctamente." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = $"Error interno al guardar el saneamiento: {ex.Message}" });
             }
         }
     }

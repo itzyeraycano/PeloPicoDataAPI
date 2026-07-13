@@ -1,5 +1,7 @@
-﻿using MiniExcelLibs;
+﻿using Microsoft.EntityFrameworkCore;
+using MiniExcelLibs;
 using PeloPicoData.Core.DTOs;
+using PeloPicoData.Core.Entities;
 using PeloPicoData.Persistence.Repositories;
 using System;
 using System.Collections.Generic;
@@ -114,6 +116,22 @@ namespace PeloPicoData.Logic.Services
 
             return await Task.FromResult(resultDto);
 
+        }
+
+        public async Task<bool> AddSanitationAsync(SanitationCampaignDto dto)
+        {
+            var campaignId = dto.Id == Guid.Empty ? Guid.NewGuid() : dto.Id;
+            var visitId = dto.VisitId == Guid.Empty ? Guid.NewGuid() : dto.VisitId;
+
+            var newCampaign = new SanitationCampaign
+            {
+                Id = campaignId,
+                CampaignType = dto.CampaignType,
+                OverallResult = dto.OverallResult,
+                VisitId = visitId
+            };
+
+            return await _repository.AddSanitationAsync(newCampaign, dto.PositiveAnimals);
         }
     }
 }

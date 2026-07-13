@@ -44,5 +44,32 @@ namespace PeloPicoData.Persistence.Repositories
                 .Where(s => s.VisitId == visitId)
                 .ToListAsync();
         }
+
+        public async Task<bool> AddSanitationAsync(SanitationCampaign campaign, List<string> positiveEarTags)
+        {
+            _context.SanitationCampaigns.Add(campaign);
+
+            if (positiveEarTags != null && positiveEarTags.Any())
+            {
+                var animals = await _context.FarmAnimals
+                    .Where(a => positiveEarTags.Contains(a.EarTagNumber))
+                    .ToListAsync();
+
+                foreach (var animal in animals)
+                {
+                    var positiveAnimal = new PositiveAnimal
+                    {
+                        Id = Guid.NewGuid(),
+                        SanitationCampaignId = campaign.Id,
+                        AnimalId = animal.Id,
+                    };
+
+                    _context.PositiveAnimals.Add(positiveAnimal);
+                }
+            }
+
+            var rowsAffected = await _context.SaveChangesAsync();
+            return rowsAffected > 0;
+        }
     }
 }
