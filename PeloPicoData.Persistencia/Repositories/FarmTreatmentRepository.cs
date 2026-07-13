@@ -41,5 +41,33 @@ namespace PeloPicoData.Persistence.Repositories
                 .Where(t => t.VisitId == visitId)
                 .ToListAsync();
         }
+
+        public async Task<bool> SaveTreatmentWithVisitAsync(FarmTreatment treatment, string earTagNumber, Guid farmId, Guid veterinarianId, DateTime visitDate)
+        {
+            var animal = await _context.FarmAnimals.FirstOrDefaultAsync(a => a.EarTagNumber == earTagNumber);
+
+            if (animal == null)
+            {
+                return false;
+            }
+
+            treatment.AnimalId = animal.Id;
+
+            var temporaryVisit = new FarmVisit
+            {
+                Id = treatment.VisitId,
+                VisitDate = visitDate,
+                Reason = "Tratamiento Veterinario",
+                Status = "Completada",
+                FarmId = farmId,
+                VeterinarianId = veterinarianId
+            };
+
+            _context.FarmVisits.Add(temporaryVisit);
+            _context.FarmTreatments.Add(treatment);
+
+            var rowsAffected = await _context.SaveChangesAsync();
+            return rowsAffected > 0;
+        }
     }
 }

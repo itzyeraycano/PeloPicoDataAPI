@@ -10,5 +10,6 @@ namespace PeloPicoData.Logic.Services
         Task<IEnumerable<FarmTreatmentDto>> GetAllTreatmentsAsync();
         Task<FarmTreatmentDto?> GetTreatmentByIdAsync(Guid id);
         Task<IEnumerable<FarmTreatmentDto>> GetTreatmentsByVisitIdAsync(Guid visitId);
+        Task<bool> AddTreatmentAsync(FarmTreatmentDto dto);
     }
 }

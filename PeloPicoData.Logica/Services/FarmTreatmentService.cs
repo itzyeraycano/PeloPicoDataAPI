@@ -1,9 +1,10 @@
-﻿using System;
+﻿using PeloPicoData.Core.DTOs;
+using PeloPicoData.Core.Entities;
+using PeloPicoData.Persistence.Repositories;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using PeloPicoData.Core.DTOs;
-using PeloPicoData.Persistence.Repositories;
 
 namespace PeloPicoData.Logic.Services
 {
@@ -64,6 +65,23 @@ namespace PeloPicoData.Logic.Services
                 VisitDate = t.Visit?.VisitDate ?? DateTime.MinValue,
                 Observations = t.Observations
             });
+        }
+        public async Task<bool> AddTreatmentAsync(FarmTreatmentDto dto)
+        {
+            var treatmentId = dto.Id == Guid.Empty ? Guid.NewGuid() : dto.Id;
+            var visitId = dto.VisitId == Guid.Empty ? Guid.NewGuid() : dto.VisitId;
+
+            var treatment = new FarmTreatment
+            {
+                Id = treatmentId,
+                VisitId = visitId,
+                Medication = dto.Medication,
+                Dose = dto.Dose,
+                WithdrawalPeriodDays = dto.WithdrawalPeriodDays,
+                Observations = dto.Observations
+            };
+
+            return await _repository.AddTreatmentAsync(treatment, dto.EarTagNumber, dto.FarmId, dto.VeterinarianId, dto.VisitDate);
         }
     }
 }

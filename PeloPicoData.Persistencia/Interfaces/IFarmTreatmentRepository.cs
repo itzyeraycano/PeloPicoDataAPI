@@ -10,5 +10,7 @@ namespace PeloPicoData.Persistence.Repositories
         Task<IEnumerable<FarmTreatment>> GetAllAsync();
         Task<FarmTreatment?> GetByIdAsync(Guid id);
         Task<IEnumerable<FarmTreatment>> GetByVisitIdAsync(Guid visitId);
+        Task<bool> AddTreatmentAsync(FarmTreatment treatment, string earTagNumber, Guid farmId, Guid veterinarianId, DateTime visitDate);
+
     }
 }
