@@ -45,7 +45,7 @@ namespace PeloPicoData.API.Controllers
             return Ok(campaigns);
         }
 
-        [HttpPost("import/{farmId}")]
+        [HttpPost("import/{farmId}/{veterinarianId}")]
         public async Task<IActionResult> ImportSanitationExcel(Guid farmId, Guid veterinarianId, IFormFile file)
         {
             if (file == null || file.Length == 0)
