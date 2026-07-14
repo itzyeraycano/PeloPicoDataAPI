@@ -122,7 +122,6 @@ namespace PeloPicoData.Logic.Services
                 CampaignType = campaignType,
                 OverallResult = overallResult,
                 VisitDate = DateTime.UtcNow,
-                ShareToken = t.ShareToken,
                 PositiveAnimals = positiveAnimals
             };
 
