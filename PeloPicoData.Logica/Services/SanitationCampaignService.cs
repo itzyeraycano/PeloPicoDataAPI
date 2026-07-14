@@ -28,6 +28,7 @@ namespace PeloPicoData.Logic.Services
                 CampaignType = c.CampaignType,
                 OverallResult = c.OverallResult,
                 VisitId = c.VisitId,
+                ShareToken = c.ShareToken,
                 VisitDate = c.Visit?.VisitDate ?? DateTime.MinValue,
                 PositiveAnimals = c.PositiveAnimals?.Select(p => p.Animal?.EarTagNumber ?? "Desconocido").ToList() ?? new List<string>()
             });
@@ -44,6 +45,7 @@ namespace PeloPicoData.Logic.Services
                 CampaignType = campaign.CampaignType,
                 OverallResult = campaign.OverallResult,
                 VisitId = campaign.VisitId,
+                ShareToken = campaign.ShareToken,
                 VisitDate = campaign.Visit?.VisitDate ?? DateTime.MinValue,
                 PositiveAnimals = campaign.PositiveAnimals?.Select(p => p.Animal?.EarTagNumber ?? "Desconocido").ToList() ?? new List<string>()
             };
@@ -58,10 +60,17 @@ namespace PeloPicoData.Logic.Services
                 CampaignType = c.CampaignType,
                 OverallResult = c.OverallResult,
                 VisitId = c.VisitId,
+                ShareToken = c.ShareToken,
                 VisitDate = c.Visit?.VisitDate ?? DateTime.MinValue,
                 PositiveAnimals = c.PositiveAnimals?.Select(p => p.Animal?.EarTagNumber ?? "Desconocido").ToList() ?? new List<string>()
             });
         }
+
+        public async Task<SanitationCampaignDto?> GetCampaignByShareTokenAsync(Guid shareToken)
+        {
+            return await _repository.GetCampaignByShareTokenAsync(shareToken);
+        }
+
         public async Task<SanitationCampaignDto> ProcessSanitationExcelAsync(Stream excelStream, Guid farmId, Guid veterinarianId)
         {
             var rows = MiniExcelLibs.MiniExcel.Query(excelStream, useHeaderRow: true)
@@ -113,6 +122,7 @@ namespace PeloPicoData.Logic.Services
                 CampaignType = campaignType,
                 OverallResult = overallResult,
                 VisitDate = DateTime.UtcNow,
+                ShareToken = t.ShareToken,
                 PositiveAnimals = positiveAnimals
             };
 
@@ -129,7 +139,8 @@ namespace PeloPicoData.Logic.Services
                 Id = campaignId,
                 CampaignType = dto.CampaignType,
                 OverallResult = dto.OverallResult,
-                VisitId = visitId
+                VisitId = visitId,
+                ShareToken = Guid.NewGuid()
             };
 
             return await _repository.AddSanitationAsync(newCampaign, dto.PositiveAnimals, dto.FarmId, dto.VeterinarianId);

@@ -43,6 +43,27 @@ namespace PeloPicoData.API.Controllers
             return Ok(treatments);
         }
 
+        [AllowAnonymous]
+        [HttpGet("shared/{token}")]
+        public async Task<IActionResult> GetSharedTreatment(Guid token)
+        {
+            try
+            {
+                var result = await _farmTreatmentService.GetTreatmentByShareTokenAsync(token);
+
+                if (result == null)
+                {
+                    return NotFound(new { error = "El reporte de tratamiento no existe o el enlace no es válido." });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
         [HttpPost]
         public async Task<IActionResult> SaveFarmTreatment([FromBody] FarmTreatmentDto dto)
         {

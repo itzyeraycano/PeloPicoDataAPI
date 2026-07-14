@@ -28,6 +28,7 @@ namespace PeloPicoData.Logic.Services
                 WithdrawalPeriodDays = t.WithdrawalPeriodDays,
                 EarTagNumber = t.Animal?.EarTagNumber ?? "Desconocido",
                 VisitId = t.VisitId,
+                ShareToken = t.ShareToken,
                 VisitDate = t.Visit?.VisitDate ?? DateTime.MinValue,
                 Observations = t.Observations
             });
@@ -46,6 +47,7 @@ namespace PeloPicoData.Logic.Services
                 WithdrawalPeriodDays = t.WithdrawalPeriodDays,
                 EarTagNumber = t.Animal?.EarTagNumber ?? "Desconocido",
                 VisitId = t.VisitId,
+                ShareToken = t.ShareToken,
                 VisitDate = t.Visit?.VisitDate ?? DateTime.MinValue,
                 Observations = t.Observations
             };
@@ -62,10 +64,17 @@ namespace PeloPicoData.Logic.Services
                 WithdrawalPeriodDays = t.WithdrawalPeriodDays,
                 EarTagNumber = t.Animal?.EarTagNumber ?? "Desconocido",
                 VisitId = t.VisitId,
+                ShareToken = t.ShareToken,
                 VisitDate = t.Visit?.VisitDate ?? DateTime.MinValue,
                 Observations = t.Observations
             });
         }
+
+        public async Task<FarmTreatmentDto?> GetTreatmentByShareTokenAsync(Guid shareToken)
+        {
+            return await _repository.GetTreatmentByShareTokenAsync(shareToken);
+        }
+
         public async Task<bool> AddTreatmentAsync(FarmTreatmentDto dto)
         {
             var treatmentId = dto.Id == Guid.Empty ? Guid.NewGuid() : dto.Id;
@@ -78,7 +87,8 @@ namespace PeloPicoData.Logic.Services
                 Medication = dto.Medication,
                 Dose = dto.Dose,
                 WithdrawalPeriodDays = dto.WithdrawalPeriodDays,
-                Observations = dto.Observations
+                Observations = dto.Observations,
+                ShareToken = Guid.NewGuid()
             };
 
             return await _repository.AddTreatmentAsync(treatment, dto.EarTagNumber, dto.FarmId, dto.VeterinarianId, dto.VisitDate);

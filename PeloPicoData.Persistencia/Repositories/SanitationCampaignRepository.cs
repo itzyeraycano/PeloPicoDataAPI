@@ -1,10 +1,11 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using PeloPicoData.Core.DTOs;
+using PeloPicoData.Core.Entities;
+using PeloPicoData.Persistencia.Context;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using PeloPicoData.Core.Entities;
-using PeloPicoData.Persistencia.Context;
 
 namespace PeloPicoData.Persistence.Repositories
 {
@@ -43,6 +44,38 @@ namespace PeloPicoData.Persistence.Repositories
                     .ThenInclude(pa => pa.Animal) 
                 .Where(s => s.VisitId == visitId)
                 .ToListAsync();
+        }
+
+        public async Task<SanitationCampaignDto?> GetCampaignByShareTokenAsync(Guid shareToken)
+        {
+            var campaign = await _context.SanitationCampaigns
+                .FirstOrDefaultAsync(c => c.ShareToken == shareToken);
+
+            if (campaign == null)
+            {
+                return null;
+            }
+
+            var visit = await _context.FarmVisits
+                .FirstOrDefaultAsync(v => v.Id == campaign.VisitId);
+
+            var positiveEarTags = await (from pa in _context.PositiveAnimals
+                                         join a in _context.FarmAnimals on pa.AnimalId equals a.Id
+                                         where pa.SanitationCampaignId == campaign.Id
+                                         select a.EarTagNumber).ToListAsync();
+
+            return new SanitationCampaignDto
+            {
+                Id = campaign.Id,
+                CampaignType = campaign.CampaignType,
+                OverallResult = campaign.OverallResult,
+                VisitId = campaign.VisitId,
+                VisitDate = visit?.VisitDate ?? DateTime.MinValue,
+                PositiveAnimals = positiveEarTags,
+                ShareToken = campaign.ShareToken,
+                FarmId = visit?.FarmId ?? Guid.Empty,
+                VeterinarianId = visit?.VeterinarianId ?? Guid.Empty
+            };
         }
 
         public async Task<bool> AddSanitationAsync(SanitationCampaign campaign, List<string> positiveEarTags, Guid farmId, Guid veterinarianId)

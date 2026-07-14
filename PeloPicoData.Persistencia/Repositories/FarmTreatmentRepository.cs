@@ -1,10 +1,11 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using PeloPicoData.Core.DTOs;
+using PeloPicoData.Core.Entities;
+using PeloPicoData.Persistencia.Context;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using PeloPicoData.Core.Entities;
-using PeloPicoData.Persistencia.Context;
 
 namespace PeloPicoData.Persistence.Repositories
 {
@@ -40,6 +41,38 @@ namespace PeloPicoData.Persistence.Repositories
                 .Include(t => t.Animal)
                 .Where(t => t.VisitId == visitId)
                 .ToListAsync();
+        }
+
+        public async Task<FarmTreatmentDto?> GetTreatmentByShareTokenAsync(Guid shareToken)
+        {
+            var treatment = await _context.FarmTreatments
+                .FirstOrDefaultAsync(t => t.ShareToken == shareToken);
+
+            if (treatment == null)
+            {
+                return null;
+            }
+
+            var visit = await _context.FarmVisits
+                .FirstOrDefaultAsync(v => v.Id == treatment.VisitId);
+
+            var animal = await _context.FarmAnimals
+                .FirstOrDefaultAsync(a => a.Id == treatment.AnimalId);
+
+            return new FarmTreatmentDto
+            {
+                Id = treatment.Id,
+                Medication = treatment.Medication,
+                Dose = treatment.Dose,
+                WithdrawalPeriodDays = treatment.WithdrawalPeriodDays,
+                EarTagNumber = animal?.EarTagNumber ?? string.Empty,
+                VisitId = treatment.VisitId,
+                VisitDate = visit?.VisitDate ?? DateTime.MinValue,
+                Observations = treatment.Observations,
+                ShareToken = treatment.ShareToken,
+                FarmId = visit?.FarmId ?? Guid.Empty,
+                VeterinarianId = visit?.VeterinarianId ?? Guid.Empty
+            };
         }
 
         public async Task<bool> AddTreatmentAsync(FarmTreatment treatment, string earTagNumber, Guid farmId, Guid veterinarianId, DateTime visitDate)

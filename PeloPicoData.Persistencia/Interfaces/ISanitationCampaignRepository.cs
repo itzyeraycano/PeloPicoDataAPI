@@ -1,7 +1,8 @@
-﻿using System;
+﻿using PeloPicoData.Core.DTOs;
+using PeloPicoData.Core.Entities;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using PeloPicoData.Core.Entities;
 
 namespace PeloPicoData.Persistence.Repositories
 {
@@ -10,6 +11,7 @@ namespace PeloPicoData.Persistence.Repositories
         Task<IEnumerable<SanitationCampaign>> GetAllAsync();
         Task<SanitationCampaign?> GetByIdAsync(Guid id);
         Task<IEnumerable<SanitationCampaign>> GetByVisitIdAsync(Guid visitId);
+        Task<SanitationCampaignDto?> GetCampaignByShareTokenAsync(Guid shareToken);
         Task<bool> AddSanitationAsync(SanitationCampaign campaign, List<string> positiveEarTags, Guid farmId, Guid veterinarianId);
     }
 }
