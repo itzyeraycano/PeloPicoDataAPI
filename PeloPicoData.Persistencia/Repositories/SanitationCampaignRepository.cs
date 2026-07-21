@@ -27,13 +27,36 @@ namespace PeloPicoData.Persistence.Repositories
                 .ToListAsync();
         }
 
-        public async Task<SanitationCampaign?> GetByIdAsync(Guid id)
+        public async Task<SanitationCampaignDto?> GetByIdAsync(Guid id)
         {
-            return await _context.SanitationCampaigns
-                .Include(s => s.Visit)
-                .Include(s => s.PositiveAnimals)
-                    .ThenInclude(pa => pa.Animal) 
-                .FirstOrDefaultAsync(s => s.Id == id);
+            var campaign = await _context.SanitationCampaigns
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (campaign == null)
+            {
+                return null;
+            }
+
+            var visit = await _context.FarmVisits
+                .FirstOrDefaultAsync(v => v.Id == campaign.VisitId);
+
+            var positiveEarTags = await (from pa in _context.PositiveAnimals
+                                         join a in _context.FarmAnimals on pa.AnimalId equals a.Id
+                                         where pa.SanitationCampaignId == campaign.Id
+                                         select a.EarTagNumber).ToListAsync();
+
+            return new SanitationCampaignDto
+            {
+                Id = campaign.Id,
+                CampaignType = campaign.CampaignType,
+                OverallResult = campaign.OverallResult,
+                VisitId = campaign.VisitId,
+                VisitDate = visit?.VisitDate ?? DateTime.MinValue,
+                PositiveAnimals = positiveEarTags,
+                ShareToken = campaign.ShareToken,
+                FarmId = visit?.FarmId ?? Guid.Empty,
+                VeterinarianId = visit?.VeterinarianId ?? Guid.Empty
+            };
         }
 
         public async Task<IEnumerable<SanitationCampaign>> GetByVisitIdAsync(Guid visitId)

@@ -26,16 +26,26 @@ namespace PeloPicoData.API.Controllers
             var campaigns = await _sanitationCampaignService.GetAllCampaignsAsync();
             return Ok(campaigns);
         }
-        
+
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
             var campaign = await _sanitationCampaignService.GetCampaignByIdAsync(id);
+
             if (campaign == null)
             {
                 return NotFound(new { message = "Campaña de saneamiento no encontrada." });
             }
-            return Ok(campaign);
+
+            return Ok(new
+            {
+                id = campaign.Id,
+                campaignType = campaign.CampaignType,
+                result = campaign.OverallResult,
+                date = campaign.VisitDate,
+                positiveCrotals = campaign.PositiveAnimals,
+                shareToken = campaign.ShareToken
+            });
         }
 
         [HttpGet("visit/{visitId:guid}")]

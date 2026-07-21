@@ -9,7 +9,7 @@ namespace PeloPicoData.Persistence.Repositories
     public interface ISanitationCampaignRepository
     {
         Task<IEnumerable<SanitationCampaign>> GetAllAsync();
-        Task<SanitationCampaign?> GetByIdAsync(Guid id);
+        Task<SanitationCampaignDto?> GetByIdAsync(Guid id);
         Task<IEnumerable<SanitationCampaign>> GetByVisitIdAsync(Guid visitId);
         Task<SanitationCampaignDto?> GetCampaignByShareTokenAsync(Guid shareToken);
         Task<bool> AddSanitationAsync(SanitationCampaign campaign, List<string> positiveEarTags, Guid farmId, Guid veterinarianId);
