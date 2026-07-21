@@ -37,18 +37,13 @@ namespace PeloPicoData.Logic.Services
         public async Task<SanitationCampaignDto?> GetCampaignByIdAsync(Guid id)
         {
             var campaign = await _repository.GetByIdAsync(id);
-            if (campaign == null) return null;
 
-            return new SanitationCampaignDto
+            if (campaign == null)
             {
-                Id = campaign.Id,
-                CampaignType = campaign.CampaignType,
-                OverallResult = campaign.OverallResult,
-                VisitId = campaign.VisitId,
-                ShareToken = campaign.ShareToken,
-                VisitDate = campaign.Visit?.VisitDate ?? DateTime.MinValue,
-                PositiveAnimals = campaign.PositiveAnimals?.Select(p => p.Animal?.EarTagNumber ?? "Desconocido").ToList() ?? new List<string>()
-            };
+                return null;
+            }
+
+            return campaign;
         }
 
         public async Task<IEnumerable<SanitationCampaignDto>> GetCampaignsByVisitIdAsync(Guid visitId)
